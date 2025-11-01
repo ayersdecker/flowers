@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Find Flowers & Romantic Gifts Nearby</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+</head>
+<body>
+  <!-- SVG sprite for icons -->
+  <svg aria-hidden="true" style="display:none">
+    <symbol id="icon-flower" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v1.2a4 4 0 0 1 2.8 2.8H17a1 1 0 1 1 0 2h-1.2A4 4 0 0 1 13 12v1a1 1 0 1 1-2 0v-1a4 4 0 0 1-2.8-2.8H7a1 1 0 1 1 0-2h1.2A4 4 0 0 1 11 4V3a1 1 0 0 1 1-1zM6 18a6 6 0 0 1 12 0v1H6v-1z"/>
+    </symbol>
+    <symbol id="icon-gift" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 7a2 2 0 0 1 2 2h6v2h-1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7H4V9h6a2 2 0 0 1 2-2zm-6 2H5v2h1v-2zM8 5a2 2 0 0 1 3.9-.5A2 2 0 0 1 14 5c0 .6-.1 1.1-.4 1.6L12 9l-1.6-2.4C10.1 6.1 10 5.6 10 5z"/>
+    </symbol>
+    <symbol id="icon-supermarket" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M3 3h18v2H3V3zm2 4h14l-1.2 9.5A2 2 0 0 1 15.8 18H8.2a2 2 0 0 1-1.99-1.5L5 7zm5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm6 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
+    </symbol>
+    <symbol id="icon-chocolate" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M4 7h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7zm3 2v6h2V9H7zm4 0v6h2V9h-2zm4 0v6h2V9h-2z"/>
+    </symbol>
+    <symbol id="icon-perfume" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M7 4h10v2H7V4zm6 4h2v10H9V8h2V6h2v2zM5 6h2v12H5V6z"/>
+    </symbol>
+    <symbol id="icon-store" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M3 9l1-2h16l1 2v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9zm3 2v6h2v-6H6zm4 0v6h2v-6h-2zm4 0v6h2v-6h-2z"/>
+    </symbol>
+    <symbol id="icon-greengrocer" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2l2 4h4l-3 3 1 5-4-2-4 2 1-5L6 6h4l2-4z"/>
+    </symbol>
+  </svg>
+
+  <main class="container">
+    <header>
+      <h1>Where to buy flowers & romantic gifts nearby</h1>
+      <p class="lead">Quickly find florists, gift shops, chocolates, and more — near your current location or an address.</p>
+    </header>
+
+    <section class="controls">
+      <div class="left">
+        <div class="row">
+          <input id="addressInput" placeholder="Enter an address (or leave blank to use your location)" />
+        </div>
+
+        <div class="row">
+          <label for="radius">Radius</label>
+          <select id="radius">
+            <option value="500">500 m</option>
+            <option value="1000">1 km</option>
+            <option value="2000" selected>2 km</option>
+            <option value="5000">5 km</option>
+          </select>
+        </div>
+
+        <div class="row categories">
+          <label><input type="checkbox" value="shop=florist" checked> <svg class="cat-icon" width="18" height="18"><use href="#icon-flower"/></svg> Florists</label>
+          <label><input type="checkbox" value="shop=gift" checked> <svg class="cat-icon" width="18" height="18"><use href="#icon-gift"/></svg> Gift shops</label>
+          <label><input type="checkbox" value="shop=supermarket" checked> <svg class="cat-icon" width="18" height="18"><use href="#icon-supermarket"/></svg> Supermarkets</label>
+        </div>
+
+        <details class="more-cats">
+          <summary>More categories</summary>
+          <div class="row categories">
+            <label><input type="checkbox" value="shop=confectionery"> <svg class="cat-icon" width="18" height="18"><use href="#icon-chocolate"/></svg> Chocolates</label>
+            <label><input type="checkbox" value="shop=cosmetics"> <svg class="cat-icon" width="18" height="18"><use href="#icon-perfume"/></svg> Perfume/Cosmetics</label>
+            <label><input type="checkbox" value="shop=convenience"> <svg class="cat-icon" width="18" height="18"><use href="#icon-store"/></svg> Convenience stores</label>
+            <label><input type="checkbox" value="shop=greengrocer"> <svg class="cat-icon" width="18" height="18"><use href="#icon-greengrocer"/></svg> Greengrocers</label>
+          </div>
+        </details>
+
+        <div class="row">
+          <button id="findBtn" class="primary">Find nearby</button>
+          <div id="status" class="status">Idle</div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div id="map" class="map"></div>
+      </div>
+    </section>
+
+    <section class="results">
+      <h2>Results</h2>
+      <ul id="resultsList"></ul>
+    </section>
+
+    <footer>
+      <small>Data from OpenStreetMap via Overpass API. Map by © OpenStreetMap contributors (Leaflet).</small>
+    </footer>
+  </main>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
